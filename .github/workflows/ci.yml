@@ -11,6 +11,12 @@ jobs:
     # variable de repositorio RUNNER_CI vale `xeon`; si no, `ubuntu-latest` de GitHub.
     # Dependabot también va al Xeon; las PR desde forks siguen yendo SIEMPRE a GitHub.
     # Volver a GitHub es `gh variable delete RUNNER_CI`, sin tocar este archivo.
+    #
+    # Que el código corra en un runner propio no significa que corra con privilegios:
+    # la VM del Xeon es de un solo uso (se destruye al terminar el job), no tiene red
+    # hacia la LAN, Tailscale ni el servicio de metadatos de la nube, y este workflow
+    # no usa ningún secret. El código de una PR que se ejecuta ahí no tiene ni
+    # credenciales que robar ni red interna a la que saltar.
     runs-on: ${{ (vars.RUNNER_CI == 'xeon' || github.actor == 'dependabot[bot]') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","xeon-ci"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
