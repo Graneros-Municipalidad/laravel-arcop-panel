@@ -7,6 +7,11 @@ entre versiones menores sin previo aviso.
 
 ## Sin publicar
 
+### Agregado
+
+- La CI de este repo corre en las VMs efímeras del Xeon (etiqueta `xeon-ci`) y no en
+  `ubuntu-latest` de GitHub: la misma expresión de runner que ya usa el resto del ecosistema.
+
 ## [v0.4.1] - 2026-10-01
 
 
