@@ -7,7 +7,11 @@ on:
 jobs:
   test:
     name: Pint + PHPStan + Pest
-    runs-on: ubuntu-latest
+    # Runner de los jobs de prueba: VMs efímeras del Xeon (etiqueta xeon-ci) si la
+    # variable de repositorio RUNNER_CI vale `xeon`; si no, `ubuntu-latest` de GitHub.
+    # Dependabot también va al Xeon; las PR desde forks siguen yendo SIEMPRE a GitHub.
+    # Volver a GitHub es `gh variable delete RUNNER_CI`, sin tocar este archivo.
+    runs-on: ${{ (vars.RUNNER_CI == 'xeon' || github.actor == 'dependabot[bot]') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","xeon-ci"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
