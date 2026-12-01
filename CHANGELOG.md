@@ -7,6 +7,13 @@ entre versiones menores sin previo aviso.
 
 ## Sin publicar
 
+### Cambiado
+
+- **Fecha nueva de la Ley 21.719.** La Ley 21.855 la hizo entrar en vigencia el 15 de octubre
+  de 2027; hasta entonces rige la Ley 19.628. La nota de transición normativa de gen-auditor y
+  sus documentos ya no dan la fecha anterior: dicen que estamos preparados para la
+  Ley 21.719, que entra en vigencia el 15 de octubre de 2027. Solo texto: el panel ARCOP no cambia.
+
 ## [v0.4.1] - 2026-10-01
 
 
