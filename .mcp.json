@@ -2,8 +2,9 @@
   "mcpServers": {
     "github": {
       "type": "stdio",
-      "command": "docker",
+      "command": "mcp-github-muni",
       "args": [
+        "docker",
         "run",
         "-i",
         "--rm",
@@ -12,10 +13,7 @@
         "-e",
         "GITHUB_READ_ONLY=1",
         "ghcr.io/github/github-mcp-server:v1.11.0"
-      ],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GH_PAT_MUNI}"
-      }
+      ]
     }
   }
 }
