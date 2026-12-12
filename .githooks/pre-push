@@ -101,7 +101,8 @@ verificar_pin || exit 1
 # TODA la ascendencia ("<sha> --do-walk": el escaner no lo acota a la punta).
 # Solo se excluye el remoto destino si se puede PROBAR que es un remoto: su
 # nombre es seguro (sin espacios, sin "/", sin glob), esta configurado en
-# `git remote` y ningun otro remoto empieza por "<nombre>/".
+# `git remote`, ningun otro remoto empieza por "<nombre>/" y el DESTINO
+# EFECTIVO del push es ese remoto.
 #
 # POR QUE NO SE EXCLUYE A LA BUENA. El nombre del remoto (o la URL) lo elige
 # quien empuja y el escaner lo pasa a gitleaks tal cual, que lo parte por
@@ -110,10 +111,21 @@ verificar_pin || exit 1
 # de un remoto llamado "origin/foo" (git lo acepta), asi que un commit que
 # solo estaba ahi quedaba fuera del escaneo.
 #
+# POR QUE EL NOMBRE NO BASTA (hallazgo 4, 12-dic). El nombre del remoto no
+# dice nada del sitio al que va el push: git pasa el nombre ($1) y la URL a la
+# que empuja DE VERDAD ($2, el pushurl si lo hay). Las refs de seguimiento de
+# un remoto solo describen el sitio del que se descargaron, asi que si el push
+# va a otro sitio, excluirlas deja commits SIN escanear en un destino que no
+# los tenia (con un pushurl configurado, "git push origin" se llevaba el
+# secreto a otro sitio sin escanear). Por eso el destino tiene que COINCIDIR
+# con la URL del remoto: la de fetch (la que describen sus refs de
+# seguimiento) y la de push (la a la que se empuja). Si no se puede comprobar
+# o no coincide, se escanea MAS.
+#
 # En cualquier otro caso se escanea MAS, nunca menos: un remoto con nombre
-# raro, una URL, un remoto que no existe o un remoto "padre" de otro ->
-# ascendencia completa. Con ${1:?} un nombre vacio ABORTA el hook (fallo
-# cerrado) en vez de escanear de mas.
+# raro, una URL, un remoto que no existe, un remoto "padre" de otro o un
+# destino que no coincide -> ascendencia completa. Con ${1:?} un nombre
+# vacio ABORTA el hook (fallo cerrado) en vez de escanear de mas.
 repo="${repo_raiz:-.}"
 fallo=0
 # shellcheck disable=SC2034  # local_ref y remote_ref se leen para consumir la
@@ -124,7 +136,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [[ -n "${remote_sha:-}" && "$remote_sha" != "0000000000000000000000000000000000000000" ]]; then
     rango="$remote_sha..$local_sha"
   else
-    rango="$local_sha --do-walk"; strix_remoto="${1:?strix-guard: falta el nombre del remoto del push}"; strix_remotos=$'\n'"$(git remote </dev/null 2>/dev/null)"$'\n'; if [[ "$strix_remoto" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ && "$strix_remotos" == *$'\n'"$strix_remoto"$'\n'* && "$strix_remotos" != *$'\n'"$strix_remoto/"* ]]; then rango="$local_sha --not --remotes=$strix_remoto"; fi
+    rango="$local_sha --do-walk"; strix_destino="${2:-}"; strix_remoto="${1:?strix-guard: falta el nombre del remoto del push}"; strix_remotos=$'\n'"$(git remote </dev/null 2>/dev/null)"$'\n'; if [[ -n "$strix_destino" && "$strix_remoto" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ && "$strix_remotos" == *$'\n'"$strix_remoto"$'\n'* && "$strix_remotos" != *$'\n'"$strix_remoto/"* && "$strix_destino" == "$(git remote get-url "$strix_remoto" 2>/dev/null | head -1)" && "$strix_destino" == "$(git remote get-url --push "$strix_remoto" 2>/dev/null | head -1)" ]]; then rango="$local_sha --not --remotes=$strix_remoto"; fi
   fi
   # El escaner es una ruta externa mutable: volver a comprobar el pin justo
   # antes de ejecutarlo reduce la ventana TOCTOU entre hash y exec.
