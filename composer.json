@@ -18,6 +18,9 @@
         "pestphp/pest": "^3.0|^4.0",
         "phpstan/phpstan": "^2.0"
     },
+    "conflict": {
+        "egulias/email-validator": "<4.0.7"
+    },
     "autoload": {
         "psr-4": {
             "Muni\\Arcop\\": "src/"
