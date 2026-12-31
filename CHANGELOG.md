@@ -7,6 +7,12 @@ entre versiones menores sin previo aviso.
 
 ## Sin publicar
 
+### Seguridad
+
+- `egulias/email-validator` entra en el conflicto con `<4.0.7`. En producción llega por `symfony/mailer`, y el rango del aviso (`<=4.0.5`) no dice dónde está el arreglo de verdad: el rechazo del CRLF suelto (`ca66ca0`, #443) y el arreglo del uso cuadrático de CPU con dominios Unicode largos (`e5e9c9f`, #444) solo entran en `4.0.7`. Con la `4.0.6`, que el aviso ya da por buena, la inyección de comandos SMTP y el denial of service siguen vivos.
+- `masterminds/html5` entra en el conflicto con `<2.15.1`. Este paquete todavía no arrastra `symfony/html-sanitizer`, pero su adoptante (`atencionvecino`) sí: en la rama 7 pide `masterminds/html5 ^2.7.2` y resuelve hoy la `2.12.0`, que está afectada por `GHSA-c8mh-53w2-xfxq` (`<=2.13.0`). El aviso no declara ninguna versión corregida, pero el tope de profundidad de anidamiento (la propiedad `maxDepth` de `DOMTreeBuilder`) solo existe en `2.15.1`: `2.13.1`, `2.14.0` y `2.15.0` lo siguen teniendo. El bypass de CDATA se corrige en `2.14.0`.
+- **Qué se rompe al subir:** las aplicaciones que fijen `egulias/email-validator` por debajo de 4.0.7 tienen que subirlo a 4.0.7 o superior en la misma actualización, y las que resuelvan `symfony/html-sanitizer` en la rama 7 tienen que subir `masterminds/html5` a 2.15.1 o superior. No hay que cambiar nada más: este paquete no exige Filament ni Livewire.
+
 ## [v0.4.1] - 2026-10-01
 
 
