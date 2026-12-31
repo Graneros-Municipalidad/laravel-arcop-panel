@@ -19,7 +19,8 @@
         "phpstan/phpstan": "^2.0"
     },
     "conflict": {
-        "egulias/email-validator": "<4.0.7"
+        "egulias/email-validator": "<4.0.7",
+        "masterminds/html5": "<2.15.1"
     },
     "autoload": {
         "psr-4": {
